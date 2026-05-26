@@ -67,29 +67,30 @@ const INTEGRATION_CONFIG_FILE = path.join(process.cwd(), "data", "integration_co
 
 // Ensure data directory and files exist
 function initializeDataStore() {
-  const dataDir = path.join(process.cwd(), "data");
-  if (!fs.existsSync(dataDir)) {
-    fs.mkdirSync(dataDir, { recursive: true });
-  }
+  try {
+    const dataDir = path.join(process.cwd(), "data");
+    if (!fs.existsSync(dataDir)) {
+      fs.mkdirSync(dataDir, { recursive: true });
+    }
 
-  if (!fs.existsSync(INTEGRATION_CONFIG_FILE)) {
-    const defaultIntegrationConfig = {
-      apiKeys: [
-        {
-          id: "key-1",
-          token: "sg_prime_live_tc_9x8adfy2",
-          label: "Claude Code Integration Key",
-          permissions: ["read_leads", "write_leads", "read_properties", "read_blogs"],
-          status: "active",
-          createdAt: new Date().toISOString(),
-          lastUsed: new Date().toISOString()
-        }
-      ],
-      webhooks: [],
-      logs: []
-    };
-    fs.writeFileSync(INTEGRATION_CONFIG_FILE, JSON.stringify(defaultIntegrationConfig, null, 2), "utf-8");
-  }
+    if (!fs.existsSync(INTEGRATION_CONFIG_FILE)) {
+      const defaultIntegrationConfig = {
+        apiKeys: [
+          {
+            id: "key-1",
+            token: "sg_prime_live_tc_9x8adfy2",
+            label: "Claude Code Integration Key",
+            permissions: ["read_leads", "write_leads", "read_properties", "read_blogs"],
+            status: "active",
+            createdAt: new Date().toISOString(),
+            lastUsed: new Date().toISOString()
+          }
+        ],
+        webhooks: [],
+        logs: []
+      };
+      fs.writeFileSync(INTEGRATION_CONFIG_FILE, JSON.stringify(defaultIntegrationConfig, null, 2), "utf-8");
+    }
 
   if (!fs.existsSync(PROPERTIES_FILE)) {
     fs.writeFileSync(PROPERTIES_FILE, JSON.stringify([], null, 2), "utf-8");
@@ -487,6 +488,9 @@ function initializeDataStore() {
       customFooterNotes: "Database state is compiled on-the-fly to serve index queries. High-performance caching is enabled by default."
     };
     fs.writeFileSync(SEARCH_SETTINGS_FILE, JSON.stringify(defaultSearchSettings, null, 2), "utf-8");
+    }
+  } catch (err) {
+    console.warn("Warning: Could not initialize or write database files. This is normal on read-only serverless platforms like Vercel.", err);
   }
 }
 
@@ -505,7 +509,11 @@ async function readKnowledge(): Promise<any[]> {
 
 // Write knowledge helper
 async function writeKnowledge(knowledge: any[]): Promise<void> {
-  await fs.promises.writeFile(KNOWLEDGE_FILE, JSON.stringify(knowledge, null, 2), "utf-8");
+  try {
+    await fs.promises.writeFile(KNOWLEDGE_FILE, JSON.stringify(knowledge, null, 2), "utf-8");
+  } catch (err) {
+    console.error("Warning: Failed to write to knowledge file:", err);
+  }
 }
 
 // Read properties helper
@@ -521,7 +529,11 @@ async function readProperties(): Promise<any[]> {
 
 // Write properties helper
 async function writeProperties(properties: any[]): Promise<void> {
-  await fs.promises.writeFile(PROPERTIES_FILE, JSON.stringify(properties, null, 2), "utf-8");
+  try {
+    await fs.promises.writeFile(PROPERTIES_FILE, JSON.stringify(properties, null, 2), "utf-8");
+  } catch (err) {
+    console.error("Warning: Failed to write to properties file:", err);
+  }
 }
 
 // Read leads helper
@@ -537,7 +549,11 @@ async function readLeads(): Promise<any[]> {
 
 // Write leads helper
 async function writeLeads(leads: any[]): Promise<void> {
-  await fs.promises.writeFile(LEADS_FILE, JSON.stringify(leads, null, 2), "utf-8");
+  try {
+    await fs.promises.writeFile(LEADS_FILE, JSON.stringify(leads, null, 2), "utf-8");
+  } catch (err) {
+    console.error("Warning: Failed to write to leads file:", err);
+  }
 }
 
 // Read/Write integration config helpers
@@ -552,7 +568,11 @@ async function readIntegrationConfig(): Promise<any> {
 }
 
 async function writeIntegrationConfig(config: any): Promise<void> {
-  await fs.promises.writeFile(INTEGRATION_CONFIG_FILE, JSON.stringify(config, null, 2), "utf-8");
+  try {
+    await fs.promises.writeFile(INTEGRATION_CONFIG_FILE, JSON.stringify(config, null, 2), "utf-8");
+  } catch (err) {
+    console.error("Warning: Failed to write to integration config file:", err);
+  }
 }
 
 // Asynchronous Webhook Event Trigger Engine (for CRM synchronization, n8n automation)
@@ -632,7 +652,11 @@ async function readUsers(): Promise<any[]> {
 
 // Write users helper
 async function writeUsers(users: any[]): Promise<void> {
-  await fs.promises.writeFile(USERS_FILE, JSON.stringify(users, null, 2), "utf-8");
+  try {
+    await fs.promises.writeFile(USERS_FILE, JSON.stringify(users, null, 2), "utf-8");
+  } catch (err) {
+    console.error("Warning: Failed to write to users file:", err);
+  }
 }
 
 // Blogs Helper Functions
@@ -647,7 +671,11 @@ async function readBlogs(): Promise<any[]> {
 }
 
 async function writeBlogs(blogs: any[]): Promise<void> {
-  await fs.promises.writeFile(BLOGS_FILE, JSON.stringify(blogs, null, 2), "utf-8");
+  try {
+    await fs.promises.writeFile(BLOGS_FILE, JSON.stringify(blogs, null, 2), "utf-8");
+  } catch (err) {
+    console.error("Warning: Failed to write to blogs file:", err);
+  }
 }
 
 // Blog Settings Helper Functions
@@ -662,7 +690,11 @@ async function readBlogSettings(): Promise<any> {
 }
 
 async function writeBlogSettings(settings: any): Promise<void> {
-  await fs.promises.writeFile(BLOG_SETTINGS_FILE, JSON.stringify(settings, null, 2), "utf-8");
+  try {
+    await fs.promises.writeFile(BLOG_SETTINGS_FILE, JSON.stringify(settings, null, 2), "utf-8");
+  } catch (err) {
+    console.error("Warning: Failed to write to blog settings file:", err);
+  }
 }
 
 // Search Settings Helper Functions
@@ -694,7 +726,11 @@ async function readSearchSettings(): Promise<any> {
 }
 
 async function writeSearchSettings(settings: any): Promise<void> {
-  await fs.promises.writeFile(SEARCH_SETTINGS_FILE, JSON.stringify(settings, null, 2), "utf-8");
+  try {
+    await fs.promises.writeFile(SEARCH_SETTINGS_FILE, JSON.stringify(settings, null, 2), "utf-8");
+  } catch (err) {
+    console.error("Warning: Failed to write to search settings file:", err);
+  }
 }
 
 // About Helper Functions
@@ -719,7 +755,11 @@ async function readAbout(): Promise<any> {
 }
 
 async function writeAbout(about: any): Promise<void> {
-  await fs.promises.writeFile(ABOUT_FILE, JSON.stringify(about, null, 2), "utf-8");
+  try {
+    await fs.promises.writeFile(ABOUT_FILE, JSON.stringify(about, null, 2), "utf-8");
+  } catch (err) {
+    console.error("Warning: Failed to write to about file:", err);
+  }
 }
 
 // Homepage Helper Functions
@@ -797,8 +837,13 @@ async function readHomepage(): Promise<any> {
 }
 
 async function writeHomepage(homepage: any): Promise<void> {
-  await fs.promises.writeFile(HOMEPAGE_FILE, JSON.stringify(homepage, null, 2), "utf-8");
+  try {
+    await fs.promises.writeFile(HOMEPAGE_FILE, JSON.stringify(homepage, null, 2), "utf-8");
+  } catch (err) {
+    console.error("Warning: Failed to write to homepage file:", err);
+  }
 }
+
 
 // Lazy Gemini Client initialization
 let geminiClient: GoogleGenAI | null = null;
@@ -3033,9 +3078,14 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, "0.0.0.0", () => {
-    console.log(`SG Prime Living Server running at http://localhost:${PORT}`);
-  });
+  if (!process.env.VERCEL) {
+    app.listen(PORT, "0.0.0.0", () => {
+      console.log(`SG Prime Living Server running at http://localhost:${PORT}`);
+    });
+  }
 }
 
 startServer();
+
+export { app };
+export default app;
