@@ -1,0 +1,6 @@
+{
+  "name": "SG Prime Living",
+  "description": "Premium luxury real estate lead generation portal and intelligent AI sales agent with instant affordability computation and automated inventory sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
